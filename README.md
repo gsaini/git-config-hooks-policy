@@ -1,5 +1,12 @@
 # git-config-hooks-policy
 
+![Bash](https://img.shields.io/badge/Bash-4EAA25?style=for-the-badge&logo=gnu-bash&logoColor=white)
+![Git](https://img.shields.io/badge/Git%202.54+-F05032?style=for-the-badge&logo=git&logoColor=white)
+![macOS](https://img.shields.io/badge/macOS-000000?style=for-the-badge&logo=apple&logoColor=white)
+![Linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)
+![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-FE5196?style=for-the-badge&logo=conventionalcommits&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)
+
 A drop-in **Policy Bundle** that uses Git 2.54's new config-based hooks to
 enforce a consistent set of pre-commit / commit-msg / pre-push checks across
 every repository on a developer machine — **without** touching any repo's
@@ -13,8 +20,8 @@ setting, and **with** one-line per-repo opt-outs.
 
 ## At a glance
 
-| | |
-|---|---|
+| Aspect | Detail |
+| --- | --- |
 | **What it is** | A `policy.gitconfig.tmpl` fragment + four hook scripts. |
 | **What it does** | Blocks leaked secrets, enforces Conventional Commits, guards protected branches, reminds you to run tests. |
 | **How it deploys** | Ship to a known path on every dev box; add one `[include]` line to `/etc/gitconfig` or `~/.gitconfig`. |
@@ -102,7 +109,7 @@ Scans staged content (pre-commit) or all tracked files (pre-push) for
 well-known credential patterns:
 
 | Pattern | Catches |
-|---|---|
+| --- | --- |
 | `AKIA[0-9A-Z]{16}` | AWS access key IDs |
 | `-----BEGIN (RSA &#124; EC &#124; DSA &#124; OPENSSH &#124; PGP )?PRIVATE KEY-----` | PEM-encoded private keys |
 | `ghp_[A-Za-z0-9]{36,}` | GitHub personal access tokens |
@@ -127,7 +134,7 @@ feat/your-change` in the error output.
 
 Enforces [Conventional Commits 1.0](https://www.conventionalcommits.org/):
 
-```
+```text
 ^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: .{1,72}$
 ```
 
@@ -159,7 +166,7 @@ Git 2.54 introduced three config keys and two new subcommands:
     enabled = true | false               # opt-in/opt-out without deleting config
 ```
 
-```
+```text
 git hook list --show-scope <event>     # inspect configured hooks + scope/disabled badges
 git hook run <event> [-- <args>]       # invoke the hook chain manually
 ```
