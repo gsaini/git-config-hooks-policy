@@ -1,0 +1,13 @@
+# Rendered config — generated per-machine from policy.gitconfig.tmpl at install time.
+# The template is committed; the rendered output is not.
+policy.gitconfig
+
+# OS cruft
+.DS_Store
+Thumbs.db
+
+# Editor cruft
+.vscode/
+.idea/
+*.swp
+*.swo
