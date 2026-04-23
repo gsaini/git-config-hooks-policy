@@ -22,8 +22,8 @@ setting, and **with** one-line per-repo opt-outs.
 
 | Aspect | Detail |
 | --- | --- |
-| **What it is** | A `policy.gitconfig.tmpl` fragment + four hook scripts. |
-| **What it does** | Blocks leaked secrets, enforces Conventional Commits, guards protected branches, reminds you to run tests. |
+| **What it is** | A `policy.gitconfig.tmpl` fragment + eight hook scripts. |
+| **What it does** | Blocks leaked secrets, oversized blobs, whitespace/conflict-marker bugs, and WIP/fixup pushes; enforces Conventional Commits and branch-naming convention; guards protected branches; reminds you to run tests. |
 | **How it deploys** | Ship to a known path on every dev box; add one `[include]` line to `/etc/gitconfig` or `~/.gitconfig`. |
 | **Dependencies** | `git >= 2.54`, `bash`, POSIX `grep`. Nothing else. |
 | **Opt-outs** | One line per-repo: `git config set hook.<name>.enabled false`. |
@@ -99,7 +99,7 @@ root access.
 
 ## What's in the bundle
 
-Four hooks. Each is a standalone bash script in `hooks/`.
+Eight hooks. Each is a standalone bash script in `hooks/`.
 
 ### 1. `secret-scan` — block leaked credentials
 
@@ -128,7 +128,32 @@ Refuses to commit on any branch whose name matches
 `^(main|master|trunk|production|release)$`. Suggests `git switch -c
 feat/your-change` in the error output.
 
-### 3. `conventional-commit` — subject-line validator
+### 3. `whitespace-check` — trailing whitespace + conflict-marker guard
+
+**Fires on:** `pre-commit`
+
+Runs `git diff-index --check --cached` against the staged tree, which is
+git's own canonical checker for trailing whitespace, space-before-tab, and
+unresolved merge-conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`). Catches
+the "I forgot to finish resolving the merge" footgun before it reaches a
+review.
+
+### 4. `large-file-guard` — oversized-blob blocker
+
+**Fires on:** `pre-commit`
+
+Rejects any staged file larger than the configured threshold (default
+**5 MiB**). Sized via the staged blob (`git cat-file -s :path`), so a
+modified working-tree copy doesn't escape the check. Tunable per-repo:
+
+```bash
+git config hook.large-file-guard.maxbytes 10485760   # 10 MiB
+HOOK_MAX_FILE_BYTES=20971520 git commit ...          # 20 MiB, one-shot
+```
+
+Suggests Git LFS or `git restore --staged` in the error output.
+
+### 5. `conventional-commit` — subject-line validator
 
 **Fires on:** `commit-msg`
 
@@ -145,7 +170,27 @@ Valid examples:
 - `refactor(auth)!: rename Session → AuthSession  (BREAKING)`
 - `docs: clarify retry behavior`
 
-### 4. `tests-reminder` — pre-push nudge
+### 6. `branch-name` — topic-branch naming policy
+
+**Fires on:** `pre-push`
+
+Enforces `<type>/<kebab-slug>` for any branch being pushed, where `type`
+is one of: `feat`, `fix`, `hotfix`, `chore`, `docs`, `refactor`, `perf`,
+`test`, `build`, `ci`, `release`. Protected branches
+(`main|master|trunk|production|release`) are skipped — `no-direct-main`
+already guards them at commit time. Keeps history scannable and lets
+release-note tooling group changes by type.
+
+### 7. `wip-guard` — block half-finished commits from reaching the remote
+
+**Fires on:** `pre-push`
+
+Walks the commits being pushed and refuses any whose subject starts with
+`WIP`, `fixup!`, `squash!`, or `amend!`. Limits the walk so first-time
+pushes don't scan the whole graph. Suggests `git rebase -i --autosquash
+@{upstream}` to fold them out before retrying.
+
+### 8. `tests-reminder` — pre-push nudge
 
 **Fires on:** `pre-push`
 

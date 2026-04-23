@@ -14,9 +14,25 @@
 	command = __POLICY_ROOT__/hooks/no-direct-main.sh
 	event = pre-commit
 
+[hook "whitespace-check"]
+	command = __POLICY_ROOT__/hooks/whitespace-check.sh
+	event = pre-commit
+
+[hook "large-file-guard"]
+	command = __POLICY_ROOT__/hooks/large-file-guard.sh
+	event = pre-commit
+
 [hook "conventional-commit"]
 	command = __POLICY_ROOT__/hooks/conventional-commit.sh
 	event = commit-msg
+
+[hook "branch-name"]
+	command = __POLICY_ROOT__/hooks/branch-name.sh
+	event = pre-push
+
+[hook "wip-guard"]
+	command = __POLICY_ROOT__/hooks/wip-guard.sh
+	event = pre-push
 
 [hook "tests-reminder"]
 	command = __POLICY_ROOT__/hooks/tests-reminder.sh
